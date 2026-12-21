@@ -1,12 +1,18 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tsubamegaeshi-rs
-PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 
+# 版本自动取上游最新 tag（v0.3.x）；离线或取不到时回退到 TSU_FALLBACK_TAG
+TSU_REPO_URL:=https://github.com/hrimfaxi/tsubamegaeshi-rs.git
+TSU_FALLBACK_TAG:=v0.3.1
+TSU_LATEST_TAG:=$(shell GIT_TERMINAL_PROMPT=0 timeout 5 git ls-remote --tags --refs --sort=-v:refname $(TSU_REPO_URL) 2>/dev/null | head -n1 | sed 's#.*refs/tags/##')
+TSU_TAG:=$(if $(TSU_LATEST_TAG),$(TSU_LATEST_TAG),$(TSU_FALLBACK_TAG))
+
+PKG_VERSION:=$(patsubst v%,%,$(TSU_TAG))
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/hrimfaxi/tsubamegaeshi-rs.git
-PKG_SOURCE_VERSION:=HEAD
+PKG_SOURCE_URL:=$(TSU_REPO_URL)
+PKG_SOURCE_VERSION:=$(TSU_TAG)
 
 PKG_LICENSE:=GPL-3.0
 PKG_LICENSE_FILES:=LICENSE
